@@ -1,0 +1,8 @@
+case,pairs,mean_off_ms,mean_on_ms,mean_h1_gap_ms,mean_h2_off_ms,mean_h2_on_ms,mean_h2_gap_change_ms,mean_h3_off_ms,mean_h3_on_ms,mean_h3_gap_change_ms,h2_off_worse_n,h2_off_p95_harm_ms,h2_off_max_harm_ms,h2_on_worse_n,h2_on_p95_harm_ms,h2_on_max_harm_ms,h3_off_worse_n,h3_off_p95_harm_ms,h3_off_max_harm_ms,h3_on_worse_n,h3_on_p95_harm_ms,h3_on_max_harm_ms,h3_no_pair_worse
+intact,18,2044.44,2150,105.56,0,0,0,22.22,0,-22.22,0,0,0,0,0,0,0,0,0,0,0,0,True
+road_only_loss,18,1400,2150,750,-644.44,0,644.44,0,0,0,18,800,800,0,0,0,4,200,200,0,0,0,False
+beacon_only_loss,18,2044.44,2044.44,0,0,-105.56,-105.56,22.22,22.22,0,0,0,0,18,150,150,0,0,0,0,0,0,True
+both_loss,18,1400,1550,150,-644.44,-600,44.44,0,0,0,18,800,800,18,700,700,4,200,200,0,0,0,False
+both_early_loss,18,2044.44,2150,105.56,0,0,0,22.22,0,-22.22,0,0,0,0,0,0,0,0,0,0,0,0,True
+both_unavailable,18,800,800,0,-1244.44,-1350,-105.56,0,0,0,18,1400,1400,18,1450,1450,0,0,0,0,0,0,True
+clear_view,18,2200,2200,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,True

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this demo or its synthetic outputs, cite the software and include the Git commit you tested."
+type: software
+title: "The Right to Be Seen"
+authors:
+  - name: "The Right to Be Seen contributors"
+repository-code: "https://github.com/tuanminhpham/right-to-be-seen"
+license: MPL-2.0
+abstract: >-
+  An exploratory timing model for cooperative perception. Paired synthetic
+  replays show how roadside scheduling, edge capacity and message loss affect
+  the arrival of information with and without a personal location signal.
+keywords:
+  - cooperative perception
+  - reproducible benchmarking
+  - edge computing
+  - vulnerable road users

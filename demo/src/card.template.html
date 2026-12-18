@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>The Right to Be Seen</title>
+<style>
+:root{--ink:#102e41;--navy:#0c2b3b;--teal:#006c65;--rust:#aa4121;--paper:#f3f5f0;--muted:#435e67;--line:#d8e1dd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:#fff}
+.wrap,main{width:min(1100px,92%);margin:auto}
+.wrap{padding:22px 0 42px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav strong,.eyebrow{font-size:12px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase}
+nav strong{color:#96e4d2}
+h1{font:500 clamp(36px,5vw,62px)/1.13 Georgia,serif;letter-spacing:-.025em;margin:22px 0 10px}
+header p{max-width:85ch;color:#d5e5eb;margin:0}
+h2,h3,p{margin:0}
+h2{font-size:21px;line-height:1.32;margin:6px 0 9px}
+button,select{font:inherit;color:inherit;cursor:pointer;min-height:42px;border:1px solid #b5c8c5;border-radius:7px;background:white;padding:7px 10px}
+select{width:100%;font-weight:600;color:var(--ink)}
+button{background:transparent;font-weight:650;font-size:14px;padding:6px 14px}
+button:hover{background:#254b58}
+:focus-visible{outline:3px solid #df9139;outline-offset:3px}
+.box{background:white;border:1px solid var(--line);border-radius:15px;padding:24px;min-width:0}
+.filters{margin-top:-19px;display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:16px;box-shadow:0 5px 18px #10354508;padding:18px 24px}
+label{display:grid;align-content:end;gap:6px;color:var(--muted);font-size:14px;font-weight:600;min-width:0}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin:18px 0}
+.eyebrow{color:var(--teal)}
+.sub,small{font-size:14px;color:var(--muted)}
+.group{padding:16px 0 12px;border-bottom:1px solid var(--line)}
+.group:last-child{padding-bottom:0;border-bottom:0}
+.group span{font-size:14px}
+.group h3{font-size:16px;line-height:1.4}
+.bar{display:grid;grid-template-columns:105px 1fr 65px;gap:9px;align-items:center;margin-top:9px}
+.bar strong{text-align:right;font-size:15px}
+.cells{display:grid;grid-template-columns:repeat(18,1fr);gap:3px}
+i{height:16px;background:#e4ebe8;border-radius:2px}
+.off i.hit{background:var(--rust)}.on i.hit{background:var(--teal)}
+.off strong{color:var(--rust)}.on strong{color:var(--teal)}
+.focus{background:#deefea;border:none;display:flex;flex-direction:column;gap:14px}
+.stat{font:normal 55px/1 Georgia,serif;color:var(--teal)}
+.question{border-top:1px solid #b0d4cc;padding-top:13px;margin-top:auto}
+.question strong{display:block;font-size:13px;letter-spacing:.3px;color:var(--teal);margin-bottom:5px}
+.matrix{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cell{background:#f0f4f2;padding:9px;border-radius:7px;font-size:14px;text-align:center}
+.cell.active{background:#0f514f;color:white}
+.cell b{display:block;font-size:18px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;margin:10px 0}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+td.miss{color:var(--rust);font-weight:700}td.pass{color:var(--teal)}
+.order{width:162px;flex-shrink:0}
+.details{margin:18px 0}
+footer{padding:4px 0 32px;color:var(--muted);font-size:14px}
+footer p+p{margin-top:9px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.box{padding:18px}.bar{grid-template-columns:98px 1fr 58px}.cells{gap:2px}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}.stat{font-size:42px}}
+@media(max-width:580px){.filters{grid-template-columns:1fr;gap:10px}.box{padding:15px}.bar{grid-template-columns:83px 1fr 51px;gap:6px}.bar strong,.bar span{font-size:13px}.row{align-items:flex-start;flex-wrap:wrap}.wrap{padding-top:14px}.cell{font-size:12px;padding:8px 2px}.cell b{font-size:15px}.matrix{gap:4px}.order{width:100%}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}tr{margin-top:8px;border-top:2px solid var(--teal)}td{display:flex;justify-content:space-between;gap:10px;padding:6px 0}td:before{content:attr(data-caption);font-weight:500;color:var(--muted);text-align:left}.cells{gap:1px}}
+@media print{body{background:white;font-size:12px}header{background:white;color:var(--ink)}header p,nav strong{color:var(--ink)}button{display:none}.grid{grid-template-columns:1.5fr 1fr}.box{padding:12px;break-inside:avoid}.wrap{padding:0 0 25px}h1{font-size:32px}.wrap,main{width:100%}*{print-color-adjust:exact}}
+</style>
+<header><div class="wrap">
+<nav><strong>The Right to Be Seen</strong><button id="lang">English</button></nav>
+<h1 id="headline"></h1><p id="intro"></p>
+</div></header>
+<main>
+<section class="filters box">
+<label><span id="ls"></span><select id="scenario"></select></label>
+<label><span id="lg"></span><select id="goal"></select></label>
+<label><span id="lp"></span><select id="policy"></select></label>
+</section>
+<div class="grid">
+<section class="box"><div class="eyebrow" id="c1"></div><h2 id="chartTitle"></h2><p class="sub" id="context"></p><div id="chart"></div></section>
+<section class="box focus" aria-live="polite"><div class="eyebrow" id="c2"></div><div><div class="stat" id="stat"></div><h2 id="summary"></h2></div><p id="message"></p><div class="question"><strong id="qtitle"></strong><p id="question"></p></div></section>
+</div>
+<section class="box"><div class="eyebrow" id="c3"></div><h2 id="sens"></h2><p class="sub" id="sense"></p><div class="matrix" id="matrix"></div></section>
+<section class="box details">
+<div class="row"><div><div class="eyebrow" id="c4"></div><h2 id="detail"></h2></div><label class="order"><span id="lo"></span><select id="order"></select></label></div>
+<p class="sub" id="detailnote"></p>
+<div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div><small id="legend"></small>
+</section>
+<footer><p id="method"></p><p id="limits"></p></footer>
+</main>
+<script>
+'use strict';
+const rows=__PAIRS__.map(([s,o,k,p,w,r,a,b,n,d])=>({s,o,k,p,w,r,a,b,n,d}));
+const $=id=>document.getElementById(id), say=(id,x)=>$(id).textContent=x;
+let vi=true;
+const t=(v,e)=>vi?v:e;
+const goals=[1000,1500,1800,2000], policies=['cycle','oldest'];
+const label=p=>p==='cycle'?t('Luân phiên','Cyclic'):t('Ưu tiên chờ lâu','Longest waiting first');
+function options(id,values,names,defaultValue){
+ const el=$(id), prev=el.value||defaultValue;
+ el.replaceChildren(...values.map((x,i)=>new Option(names[i],x)));el.value=prev;
+}
+function localize(){
+ document.documentElement.lang=vi?'vi':'en';
+ say('lang',t('English','Tiếng Việt'));
+ say('headline',t('Ai nhận thông tin kịp thời?','Who gets the information in time?'));
+ say('intro',t('Cùng một người qua đường, cùng cảm biến trên xe và ven đường. Nếu người đó không phát tín hiệu vị trí cá nhân, thông tin có đến xe đủ sớm theo ngưỡng đã chọn?','Same crossing, same onboard and roadside sensors. When a person shares no location signal, does information reach the vehicle early enough to meet a chosen target?'));
+ say('ls',t('Điều kiện thử','Test condition'));say('lg',t('Thời gian báo trước','Lead target'));say('lp',t('Quy tắc xem chi tiết','Rule to inspect'));
+ say('lo',t('Thứ tự ban đầu','Starting order'));
+ options('scenario',['reference','edge_busy','link_loss','both','early_control'],
+   vi?['Điều kiện cơ sở','Bộ xử lý biên bận','Mất gói ven đường','Bận và mất gói','Đối chứng trước khi xuất hiện']:['Reference','Busy edge processor','Roadside packet loss','Busy edge and packet loss','Early control before visibility'],'reference');
+ options('goal',goals,goals.map(g=>g+' ms'),'1800');
+ options('policy',policies,policies.map(label),'cycle');
+ const orders=[...new Set(rows.map(r=>r.o))];options('order',orders,orders,'ABC');
+ say('c1',t('01  /  Dữ liệu mô phỏng do AI tạo','01  /  AI-generated synthetic data'));
+ say('c2',t('02  /  Chênh lệch theo cặp','02  /  Paired difference'));
+ say('c3',t('03  /  Độ nhạy với ngưỡng','03  /  Target sensitivity'));
+ say('c4',t('04  /  Xem từng trường hợp','04  /  Inspect the pairs'));
+ say('qtitle',t('Câu hỏi để cộng đồng chọn lần thử tiếp theo','A retest question for the community'));
+ say('sense',t('Mỗi ô ghi số lần không đạt khi tắt rồi bật tín hiệu, trên 18 cặp. Ô đậm là ngưỡng đang chọn.','Each cell shows misses with the signal off, then on, across 18 pairs. The selected target is shaded.'));
+ say('legend',t('Tính bằng ms. Số âm là thời điểm trước mốc qua đường. ✓ đạt ngưỡng, × không đạt. Thời gian báo trước càng lớn thì thông tin đến càng sớm.','All times in ms. Negative arrival times precede the crossing. ✓ meets target, × misses it. A larger lead means earlier information.'));
+ say('method',t('Mô hình dùng ba đối tượng A, B, C và sáu thứ tự ban đầu. Cảm biến trên xe cung cấp thông tin trước 800 ms. Dữ liệu ven đường qua hàng đợi xử lý theo thứ tự đến, mất 100 ms để xử lý và thêm 100 ms để truyền. Tín hiệu cá nhân có đường truyền riêng 50 ms, luôn hoạt động khi bật. Thông tin đến đầu tiên được dùng.','Three tracks A, B and C run in six starting orders. Onboard sensing provides 800 ms of lead. Roadside samples enter a first-in, first-out queue for 100 ms of processing and 100 ms of transmission. A separate 50 ms beacon path always works when enabled. The first arrival counts.'));
+ say('limits',t('Minh họa do AI tạo sử dụng dữ liệu giả lập. Các cặp phụ thuộc lẫn nhau. Mô hình bỏ qua lỗi nhận dạng và thông tin hết hạn. Ngưỡng chỉ để thử cách tính, không đánh giá nguy cơ tai nạn hoặc chứng nhận an toàn.','This AI-generated illustration uses synthetic inputs. The pairs are dependent. Recognition errors and expiry are omitted. Targets illustrate arithmetic only. No crash risk assessment or safety certification is implied.'));
+ render();
+}
+function counts(group,g){return [group.filter(r=>r.a<g).length,group.filter(r=>r.b<g).length]}
+function render(){
+ const s=$('scenario').value,g=+$('goal').value,p=$('policy').value,o=$('order').value;
+ const group=q=>rows.filter(r=>r.s===s&&r.p===q), sel=group(p), [a,b]=counts(sel,g);
+ const off=t('Tắt tín hiệu','Signal off'),on=t('Bật tín hiệu','Signal on');
+ say('chartTitle',t('Số lần không đạt ngưỡng ','Misses at ')+g+' ms');
+ say('context',t('Mỗi hàng có 18 ô. Mỗi ô đậm là một lần nhận thông tin quá muộn theo ngưỡng đã chọn.','Each row has 18 cells. Each filled cell counts one arrival below the selected lead target.'));
+ $('chart').innerHTML=policies.map(q=>{
+ const nums=counts(group(q),g);
+ return '<div class="group"><h3>'+label(q)+(p===q?t(' · đang xem',' · selected'):'')+'</h3>'+nums.map((n,i)=>
+ '<div class="bar '+(i?'on':'off')+'"><span>'+(i?on:off)+'</span><div class="cells" aria-hidden="true">'+Array.from({length:18},(_,j)=>'<i class="'+(j<n?'hit':'')+'"></i>').join('')+'</div><strong>'+n+' / 18</strong></div>').join('')+'</div>';
+ }).join('');
+ say('stat',(a-b)+' / 18');
+ say('summary',t('cặp chỉ đạt khi bật tín hiệu','pairs meet the target only with the signal on'));
+ const other=counts(group(p==='cycle'?'oldest':'cycle'),g)[0];
+ const delta=a-other;
+ say('message',delta===0?t('Hai quy tắc có cùng số lần không đạt khi tắt tín hiệu. Hãy đổi ngưỡng để xem kết luận có thay đổi.','Both rules have the same off-arm miss count. Change the target to see whether the comparison holds.'):label(p)+t(' có số lần không đạt khi tắt tín hiệu ',' has ')+(delta<0?t('ít hơn ',''):t('nhiều hơn ',''))+Math.abs(delta)+(delta<0?t(' so với quy tắc còn lại.',' fewer misses with the signal off than the other rule.'):t(' so với quy tắc còn lại.',' more misses with the signal off than the other rule.')));
+ say('question',s==='edge_busy'?t('Nếu máy xử lý ở điểm dừng xe buýt bận, nên thử lại lúc nhiều xe máy đi qua hay lúc người đi bộ bị che khuất?','If the processor at a bus stop is busy, should we retest a wave of motorbikes or a pedestrian hidden from view?'):s==='link_loss'||s==='both'?t('Ở điểm dừng nào nên lặp lại phép thử với cùng số gói mất nhưng ở thời điểm khác?','Which bus stop should we model with the same number of dropped packets at a different time?'):t('Nếu xe buýt che khuất lối sang đường, nên thử dời điểm đỗ hay thay đổi vị trí cảm biến trước?','If a bus blocks the view of a crossing, should we test moving the stop or moving the sensor first?'));
+ say('sens',label(p)+t(' khi đổi ngưỡng',' across four targets'));
+ $('matrix').innerHTML=goals.map(v=>'<div class="cell '+(v===g?'active':'')+'">'+v+' ms<b>'+counts(sel,v).join(' → ')+'</b></div>').join('');
+ say('detail',label(p)+' · '+o);
+ say('detailnote',t('Trong một lượt có '+sel[0].n+' mẫu đã xử lý, '+sel[0].d+' gói bị mất. Bảng ghi thời gian chờ và thời điểm đến của mẫu ven đường đầu tiên nhận được cho mỗi đối tượng.',sel[0].n+' samples processed and '+sel[0].d+' packets lost per run. Queue time and arrival refer to the first roadside report received for each track.'));
+ const heads=vi?['Đối tượng','Chờ xử lý','Đến xe','Báo trước khi tắt','Báo trước khi bật']:['Track','Queue wait','Arrival','Lead with signal off','Lead with signal on'];
+ $('thead').innerHTML='<tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
+ $('tbody').innerHTML=sel.filter(r=>r.o===o).map(r=>'<tr>'+[r.k,r.w,r.r,r.a,r.b].map((v,i)=>'<td data-caption="'+heads[i]+'" class="'+(i<3?'':v<g?'miss':'pass')+'">'+v+(i<3?'':v<g?' ×':' ✓')+'</td>').join('')+'</tr>').join('');
+}
+$('lang').onclick=()=>{vi=!vi;localize()};
+for(const sel of document.querySelectorAll('select'))sel.onchange=render;
+localize();
+</script>
+</html>
