@@ -1,0 +1,93 @@
+name: Reproduce S1 on Ubuntu and WSL2
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify/ubuntu-wsl2]
+
+permissions:
+  contents: read
+
+jobs:
+  jammy:
+    name: Ubuntu 22.04
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Build from a clean checkout and compare all nine tables
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          echo "$PRETTY_NAME"
+          test "$VERSION_ID" = 22.04
+          uname -r
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config bison flex m4 perl curl ca-certificates git python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g
+          git init -q source
+          cd source
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B -m unittest discover -v
+          cd experiments/sumo-omnetpp
+          sha256sum -c SHA256SUMS
+          bash scripts/run.sh verify
+          bash scripts/install.sh
+          bash scripts/run.sh smoke
+          bash scripts/run.sh demo
+          bash scripts/run.sh full
+          cat runs/full.*/versions.txt
+          sha256sum runs/full.*/*.csv
+
+  noble:
+    name: Ubuntu 24.04 on WSL2
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - name: Import a new Ubuntu 24.04 distribution as WSL version 2
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $image = Join-Path $env:RUNNER_TEMP 'noble.tar.gz'
+          $path = Join-Path $env:RUNNER_TEMP 'rtbs-wsl'
+          New-Item -ItemType Directory -Path $path | Out-Null
+          wsl.exe --version
+          if ($LASTEXITCODE) { throw 'WSL is unavailable' }
+          curl.exe -fsSL --retry 3 'https://cloud-images.ubuntu.com/wsl/releases/24.04/current/ubuntu-noble-wsl-amd64-24.04lts.rootfs.tar.gz' -o $image
+          if ($LASTEXITCODE) { throw 'Could not download the Ubuntu image' }
+          if ((Get-FileHash -Algorithm SHA256 $image).Hash -ne '2a790896740b14d637dbdc583cce1ba081ac53b9e9cdb46dc09a2f73abbd9934') { throw 'Unexpected image checksum' }
+          wsl.exe --import RTBS $path $image --version 2
+          if ($LASTEXITCODE) { throw 'WSL2 import failed' }
+          wsl.exe --list --verbose
+          wsl.exe -d RTBS -u root --cd / --exec bash -ec 'uname -r; cat /etc/os-release; grep -qi microsoft-standard-WSL2 /proc/sys/kernel/osrelease; . /etc/os-release; test "$VERSION_ID" = 24.04; useradd -m -s /bin/bash rtbs'
+          if ($LASTEXITCODE) { throw 'Expected a running WSL2 kernel and Ubuntu 24.04' }
+      - name: Install prerequisites in the guest
+        shell: pwsh
+        run: |
+          wsl.exe -d RTBS -u root --cd / --exec bash -ec 'export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y build-essential pkg-config bison flex m4 perl curl ca-certificates git python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g'
+          if ($LASTEXITCODE) { throw 'Package installation failed' }
+      - name: Build and run the full test as an unprivileged WSL2 user
+        shell: pwsh
+        run: |
+          $test = @'
+          set -euo pipefail
+          grep -qi microsoft-standard-WSL2 /proc/sys/kernel/osrelease
+          git init -q source
+          cd source
+          git fetch -q --depth=1 "https://github.com/$1.git" "$2"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$2"
+          python3 -B -m unittest discover -v
+          cd experiments/sumo-omnetpp
+          sha256sum -c SHA256SUMS
+          bash scripts/run.sh verify
+          bash scripts/install.sh
+          bash scripts/run.sh smoke
+          bash scripts/run.sh demo
+          bash scripts/run.sh full
+          cat runs/full.*/versions.txt
+          sha256sum runs/full.*/*.csv
+          '@
+          wsl.exe -d RTBS -u rtbs --cd /home/rtbs --exec bash -ec ($test.Replace("`r", "")) -- $env:GITHUB_REPOSITORY $env:GITHUB_SHA
+          if ($LASTEXITCODE) { throw 'WSL2 reproduction failed' }
