@@ -29,14 +29,8 @@ jobs:
           git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
           git checkout -q --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 -B -m unittest discover -v
+          bash experiments/sumo-omnetpp/scripts/reproduce-all.sh
           cd experiments/sumo-omnetpp
-          sha256sum -c SHA256SUMS
-          bash scripts/run.sh verify
-          bash scripts/install.sh
-          bash scripts/run.sh smoke
-          bash scripts/run.sh demo
-          bash scripts/run.sh full
           cat runs/full.*/versions.txt
           sha256sum runs/full.*/*.csv
 
@@ -78,14 +72,8 @@ jobs:
           git fetch -q --depth=1 "https://github.com/$1.git" "$2"
           git checkout -q --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$2"
-          python3 -B -m unittest discover -v
+          bash experiments/sumo-omnetpp/scripts/reproduce-all.sh
           cd experiments/sumo-omnetpp
-          sha256sum -c SHA256SUMS
-          bash scripts/run.sh verify
-          bash scripts/install.sh
-          bash scripts/run.sh smoke
-          bash scripts/run.sh demo
-          bash scripts/run.sh full
           cat runs/full.*/versions.txt
           sha256sum runs/full.*/*.csv
           '@
