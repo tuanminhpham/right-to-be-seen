@@ -6,7 +6,7 @@ How early does a vehicle learn about a pedestrian who sends no location signal? 
 
 ## Reproduce the nine published tables
 
-This path uses the Python standard library, including `lzma`. It works offline after cloning. We tested Python 3.12.16. Use `py -3` on Windows if needed.
+To generate fresh events, [skip to the full installation](#install-the-simulators-and-run-from-source). This shorter check uses the Python standard library, including `lzma`. It works offline after cloning. Use `py -3` on Windows if needed.
 
 ```sh
 git clone https://github.com/tuanminhpham/right-to-be-seen.git
@@ -20,29 +20,92 @@ For six metric tests and the log comparison together, run `bash scripts/run.sh v
 
 ## Install the simulators and run from source
 
-The installer targets **Linux x86-64 and Bash**. For Windows use Ubuntu in WSL2. Keep the checkout under your Linux home directory in a path without spaces. The headless reference build used Debian 13, GCC 14.2, Python 3.12.16, SUMO 1.22.0, OMNeT++ 6.1.0 core and Veins 5.3.1. The following package names are for Ubuntu 22.04/24.04. Run the commands from `experiments/sumo-omnetpp` after cloning. Install Git first if missing.
+Use a fresh **Linux x86-64** checkout with Bash and internet access. The headless stack uses SUMO 1.22.0, OMNeT++ 6.1.0 core and Veins 5.3.1. The original reference build used Debian 13 with GCC 14.2 and Python 3.12.16.
 
-```sh
+**Verified on 19 December 2026.** Both [Ubuntu 22.04](https://github.com/tuanminhpham/right-to-be-seen/actions/runs/50468370179/job/155723531050) and [WSL2 Ubuntu 24.04](https://github.com/tuanminhpham/right-to-be-seen/actions/runs/50468370179/job/155723530789) reproduced all 1,440 S1 runs and matched all nine published tables. See the [verification record](../../docs/s1-verification.md) for the two toolchains, job timings and checksums.
+
+### 1. Open Ubuntu
+
+**Ubuntu 22.04** users can go straight to step 2. **Windows with WSL2** users should first check their distributions in PowerShell.
+
+```powershell
+wsl.exe --list --verbose
+```
+
+If Ubuntu 24.04 is missing, run `wsl.exe --install -d Ubuntu-24.04` in an administrator PowerShell. Restart if prompted and complete first launch. Check that the `VERSION` column reads `2`. If it reads `1`, [back up the distribution before converting it](https://learn.microsoft.com/en-us/windows/wsl/basic-commands#set-wsl-version-to-1-or-2) with `wsl.exe --set-version Ubuntu-24.04 2`. Substitute the name shown in your list if it differs.
+
+```powershell
+wsl.exe -d Ubuntu-24.04
+```
+
+Run all remaining commands in **Ubuntu Bash**. Check `cat /etc/os-release` and `uname -r`. The WSL2 job requires Ubuntu 24.04 and a kernel name containing `microsoft-standard-WSL2`. Keep the checkout in your Linux home directory, away from `/mnt/c` and paths containing spaces.
+
+### 2. Install operating system packages
+
+```bash
 sudo apt-get update
-sudo apt-get install -y build-essential pkg-config bison flex m4 perl curl ca-certificates git \
+sudo apt-get install -y --no-install-recommends \
+    build-essential pkg-config bison flex m4 perl curl ca-certificates git \
     python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g
+```
+
+### 3. Rebuild the demo and run the entire experiment
+
+Start in a new shell without another OMNeT++ environment loaded. Only the package installation above uses `sudo`. Each invocation of `mktemp` creates a new directory under your home, preserving previous checkouts and results.
+
+```bash
+cd ~
+src=$(mktemp -d "$HOME/rtbs.XXXXXXXX")
+git clone https://github.com/tuanminhpham/right-to-be-seen.git "$src" && cd "$src"
+git rev-parse HEAD
+bash experiments/sumo-omnetpp/scripts/reproduce-all.sh
+```
+
+To run the exact tested revision, insert `git switch --detach 80ed53d7e7b6b3b3833adb9ba4907e3a9e7fc2d1` immediately after cloning and entering the directory.
+
+The [complete script](scripts/reproduce-all.sh) uses the checkout’s own `.local/` under `experiments/sumo-omnetpp/`. It ignores `RTBS_PREFIX` and `RTBS_USE_SYSTEM`. The [installer](scripts/install.sh) verifies SHA-256 digests of the two source archives, installs `eclipse-sumo==1.22.0` in a Python virtual environment and builds the libraries and model. The headless build needs no GUI, INET, Simu5G or TraCI server. See the separate licences of [OMNeT++](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.1.0), [Veins](https://veins.car2x.org/download/) and [SUMO](https://eclipse.dev/sumo/).
+
+| Stage | Expected result |
+| --- | --- |
+| Original demo | 12 tests pass. Four CSVs and `index.html` rebuilt in a temporary folder match the originals byte for byte. |
+| `verify` | Six metric tests pass and all nine tables match when recomputed from archived events. |
+| `smoke` | Three scene tests pass. Seed 101 gives 24 simulations and 12 matching OFF/ON pairs. |
+| `demo` | All 180 pairs match on 16 numerical fields each using the [original demo’s fixed delays](../../demo/data/edge.csv) and C++ submission events. |
+| `full` | Regenerate 30 SUMO traces, seeds 101–130. Run 720 main cases and 720 outage variants, then compare all nine tables byte for byte. |
+
+Look for **two** occurrences of `PASS 9/9 tables match byte for byte.` The first checks the archived logs. The second must follow `Fresh S1 simulations and comparison` and be followed by `Results: .../runs/full.XXXXXXXX`. Keep that directory, including `versions.txt` and the generated CSVs. The published files in `results/` stay unchanged.
+
+### Run stages separately
+
+To diagnose a failure or rerun just one stage, use the following commands from the repository root. These cover S1 alone. After installation, `bash scripts/run.sh full` from the experiment directory produces a fresh run without rebuilding the simulator stack.
+
+```bash
+cd experiments/sumo-omnetpp
+sha256sum -c SHA256SUMS
+bash scripts/run.sh verify
 bash scripts/install.sh
 bash scripts/run.sh smoke
+bash scripts/run.sh demo
 bash scripts/run.sh full
 ```
 
-The [installer](scripts/install.sh) downloads and verifies two pinned source archives, installs `eclipse-sumo==1.22.0` in a virtual environment and builds OMNeT++, Veins and the experiment under your account. The local dependency directory is `.local/`. No GUI, INET, Simu5G or TraCI server is needed. The simulator distributions have their own licences. See [OMNeT++](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.1.0), [Veins](https://veins.car2x.org/download/) and [SUMO](https://eclipse.dev/sumo/).
+### Check a completed run
 
-| Command after installation | What a successful run checks |
-| --- | --- |
-| `bash scripts/run.sh smoke` | Three scene tests, then 24 runs for seed 101. All 12 OFF/ON pairs match the corresponding reference rows. |
-| `bash scripts/run.sh full` | Seeds 101–130, 720 main runs and 720 additional runs for the outage sweep. Rebuilds all nine tables in a new directory and checks exact equality. |
-| `bash scripts/run.sh demo` | Optional regression against [the original demo](../../demo/data/edge.csv). Compares 16 numerical fields for each of 180 pairs using the demo's fixed delays and C++ submission events. |
+From `experiments/sumo-omnetpp`, substitute the path printed after `Results`. Expect nine matches and **60** success lines, one per log. Each of 30 seeds has a main and an outage log with 24 successful simulations each.
 
-Each smoke or full run creates a new directory under `runs/`. The last line prints its path. Keep `versions.txt` with the outputs. The experiment never replaces the published tables in `results/`. A successful full run ends with `PASS 9/9 tables match byte for byte.` Report the tested commit with `git rev-parse HEAD`.
+```bash
+run_dir=runs/full.XXXXXXXX
+python3 -B tools/reproduce.py --compare "$run_dir"
+grep -hFx 'Run statistics: total 24, successful 24' "$run_dir"/{101..130}/{simulation,extra}.log | wc -l
+cat "$run_dir/versions.txt"
+```
+
+To run on fresh hosted machines, open [GitHub Actions](https://github.com/tuanminhpham/right-to-be-seen/actions/workflows/rtbs-platforms.yml), choose **Run workflow**, select `main` and start the run. Each [job](../../.github/workflows/rtbs-platforms.yml) checks the operating system and commit before starting. The Windows job imports a clean Ubuntu image under WSL2 and runs the experiment as an unprivileged user. Both jobs print the software versions and nine output digests.
 
 ### Alternatives and troubleshooting
 
+- If `tar` reports `Cannot change ownership` inside a user namespace, use the updated installer. It extracts the archives with `--no-same-owner` so the files belong to the installing user.
+- When troubleshooting individual stages, use `bash scripts/install.sh` and `bash scripts/run.sh` from `experiments/sumo-omnetpp`. The complete script always chooses the local stack.
 - Reduce build parallelism with `JOBS=2 bash scripts/install.sh`. Set `WORKERS=1 bash scripts/run.sh full` to process one main block at a time. The default is three.
 - To keep the dependencies elsewhere, `export RTBS_PREFIX="$HOME/rtbs-stack"` before installation and in subsequent shells. If all three simulators are already available, source your OMNeT++ `setenv`, set `VEINS_HOME` to the built Veins tree, check `sumo --version` and run `RTBS_USE_SYSTEM=1 bash scripts/run.sh smoke`.
 - An optional IDE Python module warning during the headless build can occur. Look for the final message `Built the S1 experiment.` If the build fails, inspect the first compiler error. A missing `libGL.so.1` usually means the SUMO wheel needs the runtime packages listed above.

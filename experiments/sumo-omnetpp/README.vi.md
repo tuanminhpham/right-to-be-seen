@@ -15,7 +15,7 @@ Mở [summary.csv](results/summary.csv) và [freshness-summary.csv](results/fres
 
 ## 1. Lấy mã nguồn và kiểm tra lại từ nhật ký
 
-Chỉ cần Git và Python có thư viện chuẩn `lzma`. Đã kiểm thử với Python 3.12.16. Trên Windows có thể dùng `py -3` thay cho `python3`. Nếu muốn chạy cả bộ mô phỏng trên Windows, hãy thực hiện ngay từ bước này trong Ubuntu qua WSL2, tại thư mục nhà của Linux.
+Để chạy mô phỏng từ đầu, chuyển thẳng đến mục 2. Cách kiểm tra nhanh ở mục này chỉ cần Git và Python có thư viện chuẩn `lzma`. Trên Windows có thể dùng `py -3` thay cho `python3`.
 
 ```sh
 git clone https://github.com/tuanminhpham/right-to-be-seen.git
@@ -27,39 +27,105 @@ Chương trình giải nén nhật ký trong thư mục tạm, đối chiếu m�
 
 Dùng `bash scripts/run.sh verify` để chạy thêm 6 bài kiểm thử chỉ số. Trên Linux, `sha256sum -c SHA256SUMS` kiểm tra tính toàn vẹn của các tệp trong thư mục thử nghiệm. Hai lệnh này có thể chạy ngoại tuyến sau khi tải mã nguồn.
 
-## 2. Cài đặt để tạo lại quỹ đạo và mô phỏng mạng
+## 2. Cài đặt từ đầu trên Ubuntu 22.04 hoặc WSL2 Ubuntu 24.04
 
-Môi trường đã kiểm thử là Debian 13 x86-64, GCC 14.2, Python 3.12.16, SUMO 1.22.0, OMNeT++ 6.1.0 core và Veins 5.3.1. Các lệnh cài gói bên dưới dành cho Ubuntu 22.04/24.04. Nếu chưa có Git, chạy `sudo apt-get update && sudo apt-get install -y git` trước khi lấy mã. Đường dẫn đến dự án và thư mục cài đặt cần tránh khoảng trắng.
+Có thể bắt đầu ngay tại mục này, bỏ qua mục 1. Bộ mô phỏng dùng Linux x86-64, Bash, SUMO 1.22.0, OMNeT++ 6.1.0 core và Veins 5.3.1. Máy cần Internet trong lúc cài đặt. Các bảng tham chiếu ban đầu được tạo trên Debian 13 với GCC 14.2 và Python 3.12.16.
 
-Tiếp tục tại `experiments/sumo-omnetpp` trong Bash. Máy cần có Internet ở bước cài đặt.
+**Kiểm chứng ngày 19/12/2026.** Trên mỗi nền tảng, 1.440 lượt mô phỏng đã hoàn thành và 9/9 bảng CSV khớp từng byte. Xem [biên bản kiểm thử và mã SHA-256](../../docs/s1-verification.md).
 
-```sh
-sudo apt-get update
-sudo apt-get install -y build-essential pkg-config bison flex m4 perl curl ca-certificates git \
-    python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g
-bash scripts/install.sh
+| Nhật ký GitHub Actions | Máy chạy | GCC | Python |
+| --- | --- | --- | --- |
+| [Ubuntu 22.04.5 LTS](https://github.com/tuanminhpham/right-to-be-seen/actions/runs/50468370179/job/155723531050) | Linux x86-64 | 11.4.0 | 3.10.12 |
+| [Ubuntu 24.04 LTS trên WSL2](https://github.com/tuanminhpham/right-to-be-seen/actions/runs/50468370179/job/155723530789) | Windows Server 2025 | 13.3.0 | 3.12.3 |
+
+### 2.1. Mở Ubuntu
+
+Nếu đang dùng **Ubuntu 22.04**, chuyển đến mục 2.2. Trên **Windows dùng WSL2**, mở PowerShell và kiểm tra danh sách bản phân phối.
+
+```powershell
+wsl.exe --list --verbose
 ```
 
-[Chương trình cài đặt](scripts/install.sh) tải mã nguồn OMNeT++ và Veins, kiểm tra SHA-256, cài SUMO trong môi trường Python riêng, biên dịch các thư viện và ứng dụng S1. Dữ liệu cài đặt nằm trong `.local/`. Chỉ phần cài gói hệ điều hành cần quyền quản trị. Bản chạy dùng Cmdenv, không cần giao diện đồ họa, INET, Simu5G hay máy chủ TraCI. Xem điều khoản sử dụng riêng của [OMNeT++](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.1.0), [Veins](https://veins.car2x.org/download/) và [SUMO](https://eclipse.dev/sumo/).
+- Nếu chưa có Ubuntu 24.04, mở PowerShell với quyền quản trị, chạy `wsl.exe --install -d Ubuntu-24.04`, khởi động lại nếu máy yêu cầu và tạo tài khoản Linux khi mở lần đầu.
+- Chạy lại lệnh liệt kê. Cột `VERSION` phải ghi `2`. Nếu là `1`, [sao lưu bản phân phối trước khi chuyển](https://learn.microsoft.com/en-us/windows/wsl/basic-commands#set-wsl-version-to-1-or-2) rồi chạy `wsl.exe --set-version Ubuntu-24.04 2`.
+- Dùng đúng tên hiện trong cột `NAME` nếu tên khác `Ubuntu-24.04`. Mở Ubuntu bằng lệnh sau.
 
-## 3. Chạy thử và tái lập toàn bộ
+```powershell
+wsl.exe -d Ubuntu-24.04
+```
 
-```sh
+Từ đây, chạy tất cả các lệnh trong **Bash của Ubuntu**. Dùng `cat /etc/os-release` để xem phiên bản Ubuntu và `uname -r` để xem nhân Linux. Ở cấu hình WSL2 đã thử nghiệm, Ubuntu có phiên bản 24.04 và tên nhân có chuỗi `microsoft-standard-WSL2`. Đặt mã trong thư mục nhà Linux, tránh `/mnt/c` và đường dẫn có khoảng trắng.
+
+### 2.2. Cài các gói hệ điều hành
+
+```bash
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends \
+    build-essential pkg-config bison flex m4 perl curl ca-certificates git \
+    python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g
+```
+
+Chỉ bước cài gói hệ điều hành cần `sudo`. Mở một phiên Bash chưa nạp môi trường OMNeT++ khác trước khi chạy mục 3.
+
+## 3. Tái lập toàn bộ bằng một lệnh sau khi lấy mã
+
+Lệnh `mktemp` tạo thư mục mới trong thư mục nhà và giữ nguyên các lần chạy trước. Mỗi lần muốn kiểm thử cài đặt từ đầu, chạy lại cả khối này.
+
+```bash
+cd ~
+src=$(mktemp -d "$HOME/rtbs.XXXXXXXX")
+git clone https://github.com/tuanminhpham/right-to-be-seen.git "$src" && cd "$src"
+git rev-parse HEAD
+bash experiments/sumo-omnetpp/scripts/reproduce-all.sh
+```
+
+Để chạy đúng phiên bản đã kiểm chứng, chèn lệnh `git switch --detach 80ed53d7e7b6b3b3833adb9ba4907e3a9e7fc2d1` ngay sau dòng `git clone ... && cd "$src"`.
+
+[Kịch bản chạy toàn bộ](scripts/reproduce-all.sh) dùng thư mục `experiments/sumo-omnetpp/.local/` của bản mã vừa tải và bỏ qua hai biến `RTBS_PREFIX`, `RTBS_USE_SYSTEM`. [Trình cài đặt](scripts/install.sh) kiểm tra SHA-256 của mã nguồn OMNeT++ và Veins, cài `eclipse-sumo==1.22.0` trong môi trường Python riêng rồi biên dịch các thư viện và ứng dụng S1. Chế độ Cmdenv không cần giao diện đồ họa, INET, Simu5G hay máy chủ TraCI. Xem điều khoản sử dụng của [OMNeT++](https://github.com/omnetpp/omnetpp/releases/tag/omnetpp-6.1.0), [Veins](https://veins.car2x.org/download/) và [SUMO](https://eclipse.dev/sumo/).
+
+| Bước | Dấu hiệu hoàn thành |
+| --- | --- |
+| Demo gốc | 12 kiểm thử đạt. 4 bảng CSV và `index.html` được tạo lại trong thư mục tạm và khớp từng byte với bản gốc. |
+| `verify` | 6 kiểm thử chỉ số đạt. Cả 9 bảng tính từ nhật ký có sẵn đều khớp. |
+| `smoke` | 3 kiểm thử hình học đạt. Seed 101 chạy 24 lượt và khớp 12 cặp OFF/ON. |
+| `demo` | Khớp 180/180 cặp của demo, mỗi cặp đối chiếu 16 trường số với độ trễ cố định. |
+| `full` | Tạo lại 30 quỹ đạo SUMO, seed 101–130. Chạy 720 lượt chính và 720 lượt bổ sung. Cả 9 bảng tính từ mô phỏng mới đều khớp từng byte. |
+
+Cần thấy **hai lần** thông báo `PASS 9/9 tables match byte for byte.` Lần đầu xác nhận kết quả tính từ nhật ký lưu sẵn. Lần thứ hai phải xuất hiện sau dòng `Fresh S1 simulations and comparison`, tiếp theo là `Results: .../runs/full.XXXXXXXX`. Giữ thư mục này, gồm `versions.txt`, các bảng CSV và nhật ký mô phỏng. Các bảng tham chiếu trong `results/` được giữ nguyên.
+
+### Chạy riêng từng bước
+
+Muốn kiểm tra lỗi từng bước, từ thư mục gốc của kho mã chạy các lệnh sau cho S1. Sau lần cài đặt đầu, chỉ cần chạy `bash scripts/run.sh full` tại `experiments/sumo-omnetpp` để tạo một bộ kết quả mới.
+
+```bash
+cd experiments/sumo-omnetpp
+sha256sum -c SHA256SUMS
+bash scripts/run.sh verify
+bash scripts/install.sh
 bash scripts/run.sh smoke
+bash scripts/run.sh demo
 bash scripts/run.sh full
 ```
 
-| Lệnh | Dấu hiệu hoàn thành |
-| --- | --- |
-| `smoke` | 3 kiểm thử hình học đạt. Seed 101 chạy 24 lượt và khớp 12 cặp OFF/ON trong dữ liệu tham chiếu. |
-| `full` | Tạo lại 30 quỹ đạo, chạy 720 lượt chính và 720 lượt bổ sung. Dòng `PASS 9/9 tables match byte for byte.` xác nhận kết quả trùng khớp. |
-
-Mỗi lần chạy tạo một thư mục mới trong `runs/`. Xem đường dẫn ở dòng `Output` hoặc `Results`. Giữ lại `versions.txt` và mã commit từ `git rev-parse HEAD` khi công bố. Các bảng tham chiếu trong `results/` được giữ nguyên.
-
 Để kiểm tra bằng tay, mở `pairs.csv` và tìm seed 101, chính sách `cycle` và trường hợp `link_loss`. Thời gian báo trước OFF xấp xỉ 1.399,55 ms. Trong trường hợp `both`, mẫu từ trạm đã quá cũ nên nguồn đầu tiên được chấp nhận là quan sát trên xe, báo trước 250 ms.
+
+### Kiểm tra đủ 1.440 lượt và 9 bảng kết quả
+
+Từ `experiments/sumo-omnetpp`, thay `runs/full.XXXXXXXX` bằng đường dẫn thư mục của lần chạy vừa xong. Lệnh Python phải báo khớp 9/9 bảng. Lệnh `grep` kết hợp `wc -l` phải in **60** và không báo thiếu tệp. Mỗi seed có hai nhật ký, mỗi nhật ký ghi 24 lượt thành công, tổng cộng 30 × 2 × 24 = 1.440 lượt.
+
+```bash
+run_dir=runs/full.XXXXXXXX
+python3 -B tools/reproduce.py --compare "$run_dir"
+grep -hFx 'Run statistics: total 24, successful 24' "$run_dir"/{101..130}/{simulation,extra}.log | wc -l
+cat "$run_dir/versions.txt"
+```
+
+Muốn kiểm thử trên hai máy mới của GitHub, mở [GitHub Actions](https://github.com/tuanminhpham/right-to-be-seen/actions/workflows/rtbs-platforms.yml), chọn **Run workflow**, chọn nhánh `main` và bấm chạy. [Quy trình](../../.github/workflows/rtbs-platforms.yml) kiểm tra hệ điều hành và commit trước khi chạy. Máy Windows nhập một bản Ubuntu mới vào WSL2 và chạy bằng tài khoản Linux thông thường. Cuối mỗi nhật ký có phiên bản phần mềm và mã SHA-256 của 9 bảng.
 
 ### Tùy chọn và xử lý lỗi
 
+- Nếu gặp `tar: Cannot change ownership` trong môi trường Linux có ánh xạ UID hạn chế, dùng bản cài đặt đã cập nhật. Tùy chọn `--no-same-owner` giữ quyền sở hữu tệp cho tài khoản đang cài.
+- Các lệnh dưới đây dùng khi chạy riêng từng bước tại `experiments/sumo-omnetpp`.
 - Máy ít bộ nhớ có thể dùng `JOBS=2 bash scripts/install.sh` và `WORKERS=1 bash scripts/run.sh full`. Mặc định chương trình biên dịch với 4 tác vụ và chạy 3 quỹ đạo chính song song.
 - Để đặt thư viện ở vị trí khác, chạy `export RTBS_PREFIX="$HOME/rtbs-stack"` trước khi cài và trong mỗi cửa sổ Bash mới. Nếu đã có đủ bộ mô phỏng, nạp `setenv` của OMNeT++, khai báo `VEINS_HOME` trỏ tới thư mục Veins đã biên dịch, kiểm tra `sumo --version` và chạy `RTBS_USE_SYSTEM=1 bash scripts/run.sh smoke`.
 - Khi biên dịch có thể xuất hiện cảnh báo thiếu mô đun Python tùy chọn của IDE. Kiểm tra thông báo cuối `Built the S1 experiment.` Nếu lỗi `libGL.so.1`, kiểm tra lại gói `libgl1` và các thư viện đồ họa trong lệnh cài đặt.
@@ -82,12 +148,13 @@ python3 -B tools/reproduce.py --compare "$run_dir"
 
 ## 4. Đối chiếu với demo gốc
 
+Bước này có sẵn trong `reproduce-all.sh`. Để chạy riêng sau khi cài đặt, tại `experiments/sumo-omnetpp` dùng lệnh sau.
+
 ```sh
 bash scripts/run.sh demo
 ```
 
 Đã khớp 180/180 cặp và 16 trường số trên mỗi cặp của [demo tại commit 10293d8](https://github.com/tuanminhpham/right-to-be-seen/tree/10293d8165fc690ba1ee37005994f5c539fe123a). Dữ liệu đối chiếu có sẵn trong [demo/data/edge.csv](../../demo/data/edge.csv).
-
 
 Bài kiểm tra dựng lại thời điểm quan sát A/B/C và 6 hoán vị. Nó dùng sự kiện chọn, hoàn tất và chặn trước MAC của mã C++, rồi áp độ trễ cố định như demo để so sánh. Các thời điểm nhận thực tế của Veins không dùng trong kiểm tra này. Kết quả S1 dùng thời điểm nhận thực tế. Không gộp hai bộ kết quả.
 

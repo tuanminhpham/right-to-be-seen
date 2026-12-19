@@ -10,20 +10,15 @@ Choose the [bilingual timing demo](demo/README.md) to explore a scripted example
 
 ## Reproduce the bus-stop experiment
 
-To check the published results from the recorded events, run these commands from the repository root. Only Python and its standard library are required. We tested Python 3.12.
+Clean builds on [Ubuntu 22.04](https://github.com/tuanminhpham/right-to-be-seen/actions/runs/50468370179/job/155723531050) and [Ubuntu 24.04 under WSL2](https://github.com/tuanminhpham/right-to-be-seen/actions/runs/50468370179/job/155723530789) each reproduced 9/9 S1 tables byte for byte. [Verification record and file hashes](docs/s1-verification.md) · [Run both jobs on GitHub](https://github.com/tuanminhpham/right-to-be-seen/actions/workflows/rtbs-platforms.yml)
 
-```sh
-cd experiments/sumo-omnetpp
-python3 -B tools/reproduce.py
+**From a fresh checkout** on Ubuntu 22.04 or WSL2 Ubuntu 24.04, first [install the Ubuntu packages](experiments/sumo-omnetpp/README.md#install-the-simulators-and-run-from-source). Then run this command from the repository root. It rebuilds the original demo in a temporary folder, checks the archived events, installs the simulators and regenerates all nine S1 tables.
+
+```bash
+bash experiments/sumo-omnetpp/scripts/reproduce-all.sh
 ```
 
-Expect `PASS 9/9 tables match byte for byte.` To regenerate the events, install the [Linux or WSL2 prerequisites](experiments/sumo-omnetpp/README.md#install-the-simulators-and-run-from-source), then run the following in the same experiment directory.
-
-```sh
-bash scripts/install.sh
-bash scripts/run.sh smoke
-bash scripts/run.sh full
-```
+**For an offline check** of the nine tables using the archived events, run `python3 -B experiments/sumo-omnetpp/tools/reproduce.py` from the repository root. This needs only Python and its standard library. Both paths report `PASS 9/9 tables match byte for byte.` The complete run reports it twice, once for the archive and once for the new simulations.
 
 The full run replays 30 SUMO traces through OMNeT++ and Veins. It runs 720 main configurations and 720 additional configurations that vary the timing of a roadside outage. Every comparison keeps the vehicle and pedestrian trajectories fixed.
 
