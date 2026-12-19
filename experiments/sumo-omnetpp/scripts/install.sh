@@ -34,7 +34,7 @@ install_source() {
     printf '%s  %s\n' "$digest" "$archive" | sha256sum --check -
     local stage
     stage=$(mktemp -d "$RTBS_PREFIX/unpack.XXXXXXXX")
-    tar -xzf "$archive" --strip-components=1 -C "$stage"
+    tar -xzf "$archive" --no-same-owner --strip-components=1 -C "$stage"
     printf '%s\n' "$digest" > "$stage/.rtbs-source"
     mv "$stage" "$dest"
 }

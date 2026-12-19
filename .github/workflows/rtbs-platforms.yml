@@ -23,7 +23,7 @@ jobs:
           test "$VERSION_ID" = 22.04
           uname -r
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config bison flex m4 perl curl ca-certificates git python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config bison flex m4 perl curl ca-certificates git python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g
           git init -q source
           cd source
           git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
@@ -65,7 +65,7 @@ jobs:
       - name: Install prerequisites in the guest
         shell: pwsh
         run: |
-          wsl.exe -d RTBS -u root --cd / --exec bash -ec 'export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y build-essential pkg-config bison flex m4 perl curl ca-certificates git python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g'
+          wsl.exe -d RTBS -u root --cd / --exec bash -ec 'export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends build-essential pkg-config bison flex m4 perl curl ca-certificates git python3 python3-venv libgl1 libx11-6 libxext6 libxrender1 zlib1g'
           if ($LASTEXITCODE) { throw 'Package installation failed' }
       - name: Build and run the full test as an unprivileged WSL2 user
         shell: pwsh
