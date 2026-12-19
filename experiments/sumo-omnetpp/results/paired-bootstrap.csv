@@ -1,0 +1,8 @@
+contrast,n_seeds,estimate,lo95,hi95
+H1_reference_on_minus_off_ms,30,73.470723,60.135757,90.138455
+H2_edge_busy_gap_change_ms,30,3.3332,0.0,9.9996
+H2_link_loss_gap_change_ms,30,410.000922,280.00006,540.001784
+H2_congested_gap_change_ms,30,8.134669,-5.159797,30.061053
+H3_cycle_minus_oldest_off_miss_pp_original,30,-16.666667,-33.333333,0.0
+H3_cycle_minus_oldest_off_miss_pp_plus100,30,16.666667,3.333333,30.0
+H3_cycle_minus_oldest_off_miss_pp_7starts,30,-0.952381,-5.238095,3.333333

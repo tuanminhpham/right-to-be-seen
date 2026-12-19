@@ -1,8 +1,10 @@
-# What the timing experiments can show
+# What the scripted timing experiments can show
 
 [Project overview](../README.md) · [Run the demo](../demo/README.md)
 
 The project asks whether people who share a street benefit equally from cooperative perception. The first implementation isolates a smaller question. For the same scripted crossing, how much earlier does information arrive if the person also sends a location signal?
+
+The [SUMO and OMNeT++ pilot](../experiments/sumo-omnetpp/) extends this example with mobility traces, a shared 802.11p channel and freshness checks. The assumptions and results below describe the original scripted demo.
 
 ## Common assumptions
 
@@ -38,7 +40,7 @@ The worker sends each completed job immediately. Loss depends on its send time. 
 
 The first roadside report received before zero determines the recorded sample, queue wait and arrival. The job and loss counts refer to a whole run and repeat for its three tracks. A lead shorter than 1000, 1500, 1800 or 2000 ms counts as a miss for that target. The thresholds are illustrative. None represents a stopping-distance calculation or a safety standard.
 
-## Limits and proposed next tests
+## Limits of the scripted demo and proposed next tests
 
 The two experiments use synthetic inputs and dependent examples. No data come from road users, deployed vehicles or commercial perception systems. The model omits sensor errors, stale observations, shared-channel contention and the effect of incorrect messages on fusion. It cannot establish that real vehicles systematically detect one group later.
 

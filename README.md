@@ -4,11 +4,36 @@
 
 A passenger steps out from behind a stopped bus. A roadside sensor has a clear view, but the approaching vehicle does not. How soon would the vehicle receive information about the passenger if the passenger sent no personal location signal? What happens if the roadside processor is busy?
 
-This project aims to give people who share a street a way to ask such questions, define repeatable tests and inspect the results. The current release is an **exploratory timing demo** with synthetic inputs.
+Choose the [bilingual timing demo](demo/README.md) to explore a scripted example in a browser or the [SUMO–OMNeT++ pilot](experiments/sumo-omnetpp/) to reproduce the bus-stop experiment with simulated radio traffic. Both use synthetic data. The interactive page continues to show the original demo.
 
-[Download the standalone HTML](https://github.com/tuanminhpham/right-to-be-seen/raw/refs/heads/main/demo/index.html) · [Demo guide](demo/README.md) · [Results](demo/data/edge-summary.csv) · [Method and limitations](docs/methodology.md)
+[English installation guide](experiments/sumo-omnetpp/README.md) · [Hướng dẫn cài đặt và tái lập bằng tiếng Việt](experiments/sumo-omnetpp/README.vi.md) · [Báo cáo thiết kế PDF](docs/RTBS-SUMO-OMNeT-Design-VI.pdf)
 
-## Try one comparison
+## Reproduce the bus-stop experiment
+
+To check the published results from the recorded events, run these commands from the repository root. Only Python and its standard library are required. We tested Python 3.12.
+
+```sh
+cd experiments/sumo-omnetpp
+python3 -B tools/reproduce.py
+```
+
+Expect `PASS 9/9 tables match byte for byte.` To regenerate the events, install the [Linux or WSL2 prerequisites](experiments/sumo-omnetpp/README.md#install-the-simulators-and-run-from-source), then run the following in the same experiment directory.
+
+```sh
+bash scripts/install.sh
+bash scripts/run.sh smoke
+bash scripts/run.sh full
+```
+
+The full run replays 30 SUMO traces through OMNeT++ and Veins. It runs 720 main configurations and 720 additional configurations that vary the timing of a roadside outage. Every comparison keeps the vehicle and pedestrian trajectories fixed.
+
+**Why measure freshness?** With a busy edge worker and the personal signal off, both policies delivered the first report on time in all 30 scenes. At 1500 ms before lane entry, 14 scenes under cyclic scheduling and 21 under longest waiting first lacked a report sampled within the last 500 ms. These exploratory thresholds are illustrative. The policy ranking on first arrivals also changes with the timing of the outage.
+
+[Lead times](experiments/sumo-omnetpp/results/summary.csv) · [Freshness at the decision time](experiments/sumo-omnetpp/results/freshness-summary.csv) · [Outage timing](experiments/sumo-omnetpp/results/phase-summary.csv)
+
+## Try the interactive timing demo
+
+[Download the standalone HTML](https://github.com/tuanminhpham/right-to-be-seen/raw/refs/heads/main/demo/index.html) · [Demo guide](demo/README.md) · [Demo results](demo/data/edge-summary.csv) · [Method and limitations](docs/methodology.md)
 
 Open [demo/index.html](demo/index.html) locally in a browser with JavaScript enabled. On GitHub, use **Download raw file** to save the HTML first. The file works offline without a server, an account or location access. Select **English** to switch from Vietnamese.
 
@@ -22,9 +47,9 @@ The example shows why the choice of target matters. The targets are illustrative
 
 Each pair keeps the onboard and roadside observations fixed and toggles one additional signal from the road user. The demo measures how early information arrives relative to a scripted crossing. The first valid arrival wins, so an extra signal can only help or leave the result unchanged in this model.
 
-The example and its code were generated with AI assistance. There are no field observations, real vehicle interfaces or participant records. These results cannot establish detection accuracy, crash risk or the safety of any deployed vehicle.
+The demo and the simulation pilot were developed with AI assistance. There are no field observations, real vehicle interfaces or participant records. These results cannot establish detection accuracy, crash risk or the safety of any deployed vehicle.
 
-## Reproduce the results
+## Reproduce the scripted demo
 
 Use Python 3.9 or later. The demo uses only the Python standard library. Run the following from the repository root. On Windows, substitute `py -3` for `python3` if needed.
 
@@ -45,9 +70,10 @@ The first three commands rebuild four CSV files and the HTML page. The last runs
 | [demo/src/](demo/src/) | Two timing models, HTML generator and template |
 | [demo/data/](demo/data/) | Synthetic paired observations and summaries |
 | [demo/tests/](demo/tests/) | Regression tests for the models, tables and page |
-| [docs/](docs/) | Methods, assumptions and proposed extensions |
+| [experiments/sumo-omnetpp/](experiments/sumo-omnetpp/) | S1 simulator, setup scripts, synthetic event logs and nine reference tables |
+| [docs/](docs/) | Demo methodology and pilot design report |
 
-The top-level `src/`, `scenarios/`, `benchmarks/`, `datasets/`, `experiments/` and `tests/` directories are reserved for future work. All working code and tests for this version live under `demo/`.
+The 12 tests in `demo/tests/` check the scripted example. The pilot has separate checks for scene geometry, timing metrics, demo compatibility and full simulation output.
 
 ## Suggest a scenario
 
@@ -55,4 +81,4 @@ What road situation should be tested next? [Open an issue](https://github.com/tu
 
 ## License and citation
 
-The code and demo are available under the [Mozilla Public License 2.0](LICENSE). See [CITATION.cff](CITATION.cff) for citation metadata. Include the commit you tested when reporting a result.
+The project source is available under the [Mozilla Public License 2.0](LICENSE). See [CITATION.cff](CITATION.cff) for citation metadata. Include the commit you tested when reporting a result.

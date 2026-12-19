@@ -1,0 +1,10 @@
+<edges>
+    <!-- Keep paths independent. The road and crossing overlap only geometrically. -->
+    <edge id="road" from="west" to="east" numLanes="2" width="3.2" speed="9" spreadType="right">
+        <lane index="0" allow="bus"/>
+        <lane index="1" allow="passenger"/>
+    </edge>
+    <edge id="cross" from="crossS" to="crossN" width="1.0" spreadType="center" allow="pedestrian"/>
+    <edge id="walk" from="walkE" to="walkW" width="1.6" spreadType="center" allow="pedestrian"/>
+    <edge id="cycle" from="bikeE" to="bikeW" width="1.8" speed="4.5" spreadType="center" allow="bicycle"/>
+</edges>

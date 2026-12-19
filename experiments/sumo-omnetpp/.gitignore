@@ -1,0 +1,10 @@
+/.local/
+/runs/
+/smoke/
+/batch/
+/omnet/Makefile
+/omnet/out/
+/omnet/results/
+/omnet/rtbs
+/omnet/rtbs_dbg
+/omnet/.oppbuildspec

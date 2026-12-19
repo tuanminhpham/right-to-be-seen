@@ -1,0 +1,61 @@
+{
+  "scenario": "S1",
+  "seed": 101,
+  "sumo": "Eclipse SUMO sumo Version 1.22.0",
+  "step_ms": 50,
+  "sample_ms": 100,
+  "t_cross_ms": 6650,
+  "ego": "ego",
+  "bus": "bus",
+  "target": "ped",
+  "competitors": [
+    "bike",
+    "walker"
+  ],
+  "rsu": {
+    "x_m": 118.0,
+    "y_m": -1.6,
+    "height_m": 6.0,
+    "roi_m": 8.0
+  },
+  "ego_range_m": 40.0,
+  "clear_view": false,
+  "zone": {
+    "xmin_m": 111.5,
+    "xmax_m": 112.5,
+    "ymin_m": -3.2,
+    "ymax_m": 0.0
+  },
+  "los": {
+    "first_ego_ms": 6300,
+    "first_rsu_ms": 4250,
+    "first_bike_ms": 4100,
+    "first_walker_ms": 4350
+  },
+  "checks": {
+    "vehicle_teleports": 0,
+    "person_teleports": 0,
+    "sumo_collisions": 0,
+    "ego_distance_to_crossing_at_entry_m": 17.787
+  },
+  "route_parameters": {
+    "bus_front": 110.046,
+    "bus_back": 98.046,
+    "ped_start": 0.95,
+    "ped_speed": 1.562,
+    "ego_start": 34.363,
+    "bike_start": 12.687,
+    "walker_start": 8.959
+  },
+  "first_sample_rel_ms": {
+    "local": -300,
+    "rsu_ped": -2400,
+    "rsu_bike": -2500,
+    "rsu_walker": -2300,
+    "beacon": -2400
+  },
+  "sha256": {
+    "trace.csv": "72b743dea3b363d705aab6c6af5a11a651bf49909e26966327f4008e400dc79d",
+    "observations.csv": "a021891c5639237cbaf8dfbff2aaa75ef67ad632d9e2294d84b8b93af099a4f2"
+  }
+}
